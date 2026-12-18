@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#10151f">
+    <meta name="description" content="Construa uma empresa de software em um idle game de desenvolvimento.">
+    <title>Dev Tycoon</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <main class="shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand__mark">&lt;/&gt;</span>
+          <div>
+            <strong>Dev Tycoon</strong>
+            <small id="level-name">Junior Studio</small>
+          </div>
+        </div>
+
+        <nav class="tabs" aria-label="Secoes do jogo">
+          <button class="tab is-active" type="button" data-tab="studio">
+            <span>⌂</span> Estúdio
+          </button>
+          <button class="tab" type="button" data-tab="team">
+            <span>♙</span> Equipe
+          </button>
+          <button class="tab" type="button" data-tab="projects">
+            <span>▤</span> Projetos
+          </button>
+          <button class="tab" type="button" data-tab="server">
+            <span>◫</span> Servidores
+          </button>
+          <button class="tab" type="button" data-tab="achievements">
+            <span>★</span> Conquistas
+          </button>
+        </nav>
+
+        <button class="reset" id="reset" type="button">Resetar progresso</button>
+      </aside>
+
+      <section class="workspace">
+        <header class="topbar">
+          <div class="resource">
+            <span>Capital</span>
+            <strong id="money">$0</strong>
+          </div>
+          <div class="resource">
+            <span>Reputação</span>
+            <strong id="reputation">0</strong>
+          </div>
+          <div class="resource">
+            <span>Crédito técnico</span>
+            <strong id="tech">0</strong>
+          </div>
+        </header>
+
+        <div class="page is-active" id="studio">
+          <div class="studio-grid">
+            <section class="terminal-card">
+              <div class="terminal-card__header">
+                <span class="window-dots"><i></i><i></i><i></i></span>
+                <span>workstation.sh</span>
+                <span class="status-dot"></span>
+              </div>
+              <div class="terminal">
+                <p><span>$</span> npm run build</p>
+                <p class="terminal__output" id="build-output">ready in 42ms</p>
+              </div>
+              <button class="build-button" id="build" type="button">
+                <span class="build-button__icon">{ }</span>
+                <span>
+                  <strong>Escrever código</strong>
+                  <small id="build-value">+1 linha</small>
+                </span>
+              </button>
+            </section>
+
+            <section class="metric-card">
+              <h2>Estatísticas</h2>
+              <div class="metric">
+                <span>Linhas por segundo</span>
+                <strong id="lines-per-second">0</strong>
+              </div>
+              <div class="metric">
+                <span>Qualidade média</span>
+                <strong id="quality">100%</strong>
+              </div>
+              <div class="metric">
+                <span>Contratos ativos</span>
+                <strong id="active-contracts">0</strong>
+              </div>
+              <div class="metric">
+                <span>Folha mensal</span>
+                <strong id="payroll-amount">$0</strong>
+              </div>
+              <div class="metric">
+                <span>Próximo pagamento</span>
+                <strong id="payroll-countdown">60s</strong>
+              </div>
+              <div class="progress">
+                <div class="progress__label">
+                  <span>Progresso da empresa</span>
+                  <strong id="level-progress">0%</strong>
+                </div>
+                <div class="progress__track"><i id="level-bar"></i></div>
+              </div>
+            </section>
+          </div>
+
+          <section class="activity">
+            <div class="section-header">
+              <h2>Registro de atividade</h2>
+              <span>tempo real</span>
+            </div>
+            <div class="log" id="log" aria-live="polite"></div>
+          </section>
+        </div>
+
+        <div class="page" id="team">
+          <div class="section-header">
+            <h2>Contratação</h2>
+            <span>Salários pagos a cada 60s</span>
+          </div>
+          <p class="requirements" id="level-requirements"></p>
+          <div class="cards" id="hiring-list"></div>
+          <div class="section-header">
+            <h2>Funcionários</h2>
+            <span>Promoção automática no nível 10</span>
+          </div>
+          <div class="cards" id="employee-list"></div>
+        </div>
+
+        <div class="page" id="projects">
+          <div class="section-header">
+            <h2>Contratos</h2>
+            <span>Projetos rendem capital e reputação ao serem concluídos</span>
+          </div>
+          <div class="cards" id="project-list"></div>
+        </div>
+
+        <div class="page" id="server">
+          <div class="section-header">
+            <h2>Infraestrutura</h2>
+            <span>Aumente a qualidade e a velocidade da equipe</span>
+          </div>
+          <div class="cards" id="server-list"></div>
+
+          <section class="prestige-card">
+            <div>
+              <small>Funda uma nova empresa</small>
+              <strong id="exit-preview">Abra uma nova startup com 0 créditos técnicos</strong>
+            </div>
+            <button id="prestige" type="button" disabled>Fundar startup</button>
+          </section>
+        </div>
+
+        <div class="page" id="achievements">
+          <div class="section-header">
+            <h2>Conquistas</h2>
+            <span id="achievement-count">0 de 0 desbloqueadas</span>
+          </div>
+          <div class="cards" id="achievement-list"></div>
+        </div>
+
+        <p class="toast" id="toast" aria-live="polite"></p>
+      </section>
+    </main>
+  </body>
+</html>
