@@ -100,6 +100,14 @@ function loadState() {
       loaded.employees = migrateLegacyTeam(saved.team || {});
     }
     delete loaded.team;
+    loaded.employees = loaded.employees.map((employee) => {
+      const role = getRole(employee.role);
+      return {
+        ...employee,
+        name: employee.name || `${role.name} #${employee.id}`,
+        salary: Number.isFinite(employee.salary) ? employee.salary : role.salary,
+      };
+    });
     loaded.nextEmployeeId = loaded.employees.reduce((max, employee) => Math.max(max, employee.id), 0) + 1;
     return loaded;
   } catch {
@@ -144,7 +152,7 @@ function sumRoleBonus(key) {
 }
 
 function getEmployeeName(employee) {
-  return `${getRole(employee.role).name} #${employee.id}`;
+  return employee.name;
 }
 
 function getServerLevel(id) {
@@ -198,7 +206,7 @@ function getHiringCost(role) {
 }
 
 function getPayrollCost() {
-  return state.employees.reduce((total, employee) => total + getRole(employee.role).salary, 0);
+  return state.employees.reduce((total, employee) => total + employee.salary, 0);
 }
 
 function getNextTier() {
@@ -263,29 +271,59 @@ function describeRole(role) {
   if (role.clickBonus) parts.push(`+${role.clickBonus} linha por clique`);
   if (role.moneyBonus) parts.push(`+${Math.round(role.moneyBonus * 100)}% dinheiro`);
   if (role.teamBonus) parts.push(`+${Math.round(role.teamBonus * 100)}% linhas da equipe`);
-  parts.push(`${moneyText(role.salary)}/mês`);
+  parts.push(`mínimo ${moneyText(role.salary)}/mês`);
   return parts.join(" · ");
 }
 
-function renderHiring() {
-  elements.hiringList.replaceChildren();
-  roleDefinitions.forEach((role) => {
-    const unlocked = state.companyTier >= role.unlock;
-    const cost = getHiringCost(role);
-    const card = document.createElement("article");
-    card.className = "card";
-    card.innerHTML = `
-      <span class="card__icon">${role.icon}</span>
-      <span>
-        <strong>${role.name} · ${getEmployeesByRole(role.id)} na equipe</strong>
-        <small>${unlocked ? describeRole(role) : `Desbloqueia em ${companyTiers[role.unlock].name}`}</small>
+const hiringCards = new Map();
+
+function buildHiringCard(role) {
+  const form = document.createElement("form");
+  form.className = "card";
+  form.innerHTML = `
+    <span class="card__icon">${role.icon}</span>
+    <span class="card__body">
+      <strong></strong>
+      <small></small>
+      <span class="hire-fields">
+        <input name="name" type="text" maxlength="24" placeholder="Nome" required>
+        <input name="salary" type="number" min="${role.salary}" step="1" value="${role.salary}" aria-label="Salário mensal" required>
       </span>
-      <button class="card__button" type="button" ${!unlocked || state.money < cost ? "disabled" : ""}>Contratar · ${moneyText(cost)}</button>
-    `;
-    if (unlocked) {
-      card.querySelector("button").addEventListener("click", () => hireEmployee(role));
+    </span>
+    <button class="card__button" type="submit"></button>
+  `;
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const name = form.elements.namedItem("name").value.trim();
+    const salary = Number(form.elements.namedItem("salary").value);
+    if (hireEmployee(role, name, salary)) form.reset();
+  });
+  return form;
+}
+
+function updateHiringCard(role, form) {
+  const unlocked = state.companyTier >= role.unlock;
+  const cost = getHiringCost(role);
+  form.querySelector("strong").textContent = `${role.name} · ${getEmployeesByRole(role.id)} na equipe`;
+  form.querySelector("small").textContent = unlocked
+    ? describeRole(role)
+    : `Desbloqueia em ${companyTiers[role.unlock].name}`;
+  form.querySelectorAll("input").forEach((input) => {
+    input.disabled = !unlocked;
+  });
+  const button = form.querySelector("button");
+  button.textContent = `Contratar · ${moneyText(cost)}`;
+  button.disabled = !unlocked || state.money < cost;
+}
+
+function renderHiring() {
+  roleDefinitions.forEach((role) => {
+    if (!hiringCards.has(role.id)) {
+      const form = buildHiringCard(role);
+      hiringCards.set(role.id, form);
+      elements.hiringList.append(form);
     }
-    elements.hiringList.append(card);
+    updateHiringCard(role, hiringCards.get(role.id));
   });
 }
 
@@ -310,7 +348,7 @@ function renderEmployees() {
       <span class="card__icon">${role.icon}</span>
       <span>
         <strong>${getEmployeeName(employee)} · ${levelText}</strong>
-        <small>${rate}${moneyText(role.salary)}/mês${nextRole ? ` · vira ${nextRole.name} no nível ${PROMOTION_LEVEL}` : ""}</small>
+        <small>${rate}${moneyText(employee.salary)}/mês${nextRole ? ` · vira ${nextRole.name} no nível ${PROMOTION_LEVEL}` : ""}</small>
         <div class="progress__track"><i style="width:${(employee.xp / XP_PER_LEVEL) * 100}%"></i></div>
       </span>
       <button class="card__button card__button--danger" type="button">Demitir</button>
@@ -320,26 +358,27 @@ function renderEmployees() {
   });
 }
 
-function hireEmployee(role) {
+function hireEmployee(role, name, salary) {
   const cost = getHiringCost(role);
-  if (state.money < cost) return;
+  if (state.companyTier < role.unlock || state.money < cost) return false;
+  if (!name || !Number.isInteger(salary) || salary < role.salary) return false;
 
   state.money -= cost;
-  state.employees.push({ id: state.nextEmployeeId, role: role.id, level: 1, xp: 0 });
+  state.employees.push({ id: state.nextEmployeeId, name, role: role.id, level: 1, xp: 0, salary });
   state.nextEmployeeId += 1;
-  addLog(`${role.name} contratado. Equipe: ${state.employees.length}.`);
-  showToast(`${role.name} contratado · folha +${moneyText(role.salary)}`);
+  addLog(`${name} contratado como ${role.name}. Equipe: ${state.employees.length}.`);
+  showToast(`${name} contratado · folha +${moneyText(salary)}`);
   render();
+  return true;
 }
 
 function dismissEmployee(id) {
   const employee = state.employees.find((item) => item.id === id);
   if (!employee) return;
 
-  const role = getRole(employee.role);
   state.employees = state.employees.filter((item) => item.id !== id);
   addLog(`${getEmployeeName(employee)} demitido. Equipe: ${state.employees.length}.`);
-  showToast(`${role.name} demitido · folha -${moneyText(role.salary)}`);
+  showToast(`${employee.name} demitido · folha -${moneyText(employee.salary)}`);
   render();
 }
 
@@ -347,6 +386,7 @@ function promoteEmployee(employee) {
   const previous = getRole(employee.role);
   const next = getRole(previous.nextRole);
   employee.role = next.id;
+  employee.salary = Math.max(employee.salary, next.salary);
   employee.level = 1;
   employee.xp = 0;
   addLog(`${getEmployeeName(employee)} foi promovido.`);
@@ -515,7 +555,7 @@ elements.prestige.addEventListener("click", () => {
 });
 
 elements.reset.addEventListener("click", () => {
-  if (!window.confirm("Resetar todo o progresso de Dev Tycoon?")) return;
+  if (!window.confirm("Resetar todo o progresso de DevCorp?")) return;
   state = defaultState();
   elements.log.replaceChildren();
   addLog("Progresso resetado.");

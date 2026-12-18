@@ -1,4 +1,4 @@
-# Dev Tycoon: Game Design Document
+# DevCorp: Game Design Document
 
 Versão atual: regras implementadas em `script.js`. Este documento descreve o estado atual e serve de base para as próximas mudanças.
 

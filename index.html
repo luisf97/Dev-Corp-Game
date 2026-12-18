@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#10151f">
     <meta name="description" content="Construa uma empresa de software em um idle game de desenvolvimento.">
-    <title>Dev Tycoon</title>
+    <title>DevCorp</title>
     <link rel="stylesheet" href="style.css">
     <script src="script.js" defer></script>
   </head>
@@ -15,7 +15,7 @@
         <div class="brand">
           <span class="brand__mark">&lt;/&gt;</span>
           <div>
-            <strong>Dev Tycoon</strong>
+            <strong>DevCorp</strong>
             <small id="level-name">Junior Studio</small>
           </div>
         </div>
@@ -24,8 +24,11 @@
           <button class="tab is-active" type="button" data-tab="studio">
             <span>⌂</span> Estúdio
           </button>
-          <button class="tab" type="button" data-tab="team">
-            <span>♙</span> Equipe
+          <button class="tab" type="button" data-tab="hiring">
+            <span>+</span> Contratar
+          </button>
+          <button class="tab" type="button" data-tab="employees">
+            <span>♙</span> Funcionários
           </button>
           <button class="tab" type="button" data-tab="projects">
             <span>▤</span> Projetos
@@ -119,13 +122,16 @@
           </section>
         </div>
 
-        <div class="page" id="team">
+        <div class="page" id="hiring">
           <div class="section-header">
             <h2>Contratação</h2>
             <span>Salários pagos a cada 60s</span>
           </div>
           <p class="requirements" id="level-requirements"></p>
           <div class="cards" id="hiring-list"></div>
+        </div>
+
+        <div class="page" id="employees">
           <div class="section-header">
             <h2>Funcionários</h2>
             <span>Promoção automática no nível 10</span>

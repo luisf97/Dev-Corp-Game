@@ -1,4 +1,4 @@
-# Dev Tycoon: Modelo de dados
+# DevCorp: Modelo de dados
 
 Modelo relacional pensado para PostgreSQL. Os nomes são em snake_case. Regras de jogo estão no [GDD](./GDD.md). Definições fixas (cargos, fases, projetos, servidores) ficam em tabelas de referência e são seedadas. O estado de cada jogador fica em tabelas próprias.
 
