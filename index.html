@@ -7,6 +7,12 @@
     <meta name="description" content="Construa uma empresa de software em um idle game de desenvolvimento.">
     <title>DevCorp</title>
     <link rel="stylesheet" href="style.css">
+    <script src="dados/tipos-funcionarios.js" defer></script>
+    <script src="dados/projetos.js" defer></script>
+    <script src="dados/conquistas.js" defer></script>
+    <script src="dados/niveis-empresa.js" defer></script>
+    <script src="dados/investimentos.js" defer></script>
+    <script src="dados/infraestrutura.js" defer></script>
     <script src="script.js" defer></script>
   </head>
   <body>
@@ -24,6 +30,9 @@
           <button class="tab is-active" type="button" data-tab="studio">
             <span>⌂</span> Estúdio
           </button>
+          <button class="tab" type="button" data-tab="company">
+            <span>▦</span> Empresa
+          </button>
           <button class="tab" type="button" data-tab="hiring">
             <span>+</span> Contratar
           </button>
@@ -34,11 +43,25 @@
             <span>▤</span> Projetos
           </button>
           <button class="tab" type="button" data-tab="server">
-            <span>◫</span> Servidores
+            <span>◫</span> Infraestrutura
+          </button>
+          <button class="tab" type="button" data-tab="investments">
+            <span>$</span> Investimentos
           </button>
           <button class="tab" type="button" data-tab="achievements">
             <span>★</span> Conquistas
           </button>
+
+          <div class="tab-group" id="admin-menu">
+            <button class="tab-group__toggle" type="button" aria-expanded="false" aria-controls="admin-items">
+              <span>⚙</span> Administrativo <small>▾</small>
+            </button>
+            <div class="tab-group__items" id="admin-items" hidden>
+              <button class="tab tab--sub" type="button" data-tab="admin-projects">Projetos</button>
+              <button class="tab tab--sub" type="button" data-tab="admin-roles">Tipos de funcionário</button>
+              <button class="tab tab--sub" type="button" data-tab="admin-achievements">Conquistas</button>
+            </div>
+          </div>
         </nav>
 
         <button class="reset" id="reset" type="button">Resetar progresso</button>
@@ -48,15 +71,15 @@
         <header class="topbar">
           <div class="resource">
             <span>Capital</span>
-            <strong id="money">$0</strong>
+            <strong id="money">R$ 0</strong>
           </div>
           <div class="resource">
             <span>Reputação</span>
             <strong id="reputation">0</strong>
           </div>
           <div class="resource">
-            <span>Crédito técnico</span>
-            <strong id="tech">0</strong>
+            <span>Data</span>
+            <strong id="game-date">01/01/2027</strong>
           </div>
         </header>
 
@@ -97,11 +120,11 @@
               </div>
               <div class="metric">
                 <span>Folha mensal</span>
-                <strong id="payroll-amount">$0</strong>
+                <strong id="payroll-amount">R$ 0</strong>
               </div>
               <div class="metric">
                 <span>Próximo pagamento</span>
-                <strong id="payroll-countdown">60s</strong>
+                <strong id="payroll-countdown">30 dias</strong>
               </div>
               <div class="progress">
                 <div class="progress__label">
@@ -119,6 +142,39 @@
               <span>tempo real</span>
             </div>
             <div class="log" id="log" aria-live="polite"></div>
+          </section>
+        </div>
+
+        <div class="page" id="company">
+          <div class="section-header">
+            <h2>Empresa</h2>
+            <span id="company-status">Freelancer</span>
+          </div>
+
+          <section class="prestige-card" id="founding-card">
+            <div>
+              <small>Funde sua empresa para contratar funcionários</small>
+              <strong>Requisitos da fundação</strong>
+              <p class="requirements" id="founding-requirements"></p>
+            </div>
+            <form class="inline-form" id="founding-form" autocomplete="off">
+              <input name="name" type="text" maxlength="40" placeholder="Nome da empresa" required>
+              <button id="founding-button" type="submit" disabled>Fundar empresa</button>
+            </form>
+          </section>
+
+          <section id="teams-section" style="display: none">
+            <div class="section-header">
+              <h2>Equipes</h2>
+              <button type="button" class="section-action" id="team-toggle">+ Nova equipe</button>
+            </div>
+            <p class="section-note">Projetos de equipe usam a produção dos membros</p>
+            <form class="inline-form" id="team-form" autocomplete="off" hidden>
+              <input name="name" type="text" maxlength="40" placeholder="Nome da equipe" required>
+              <button type="submit">Criar</button>
+              <button type="button" class="section-action is-secondary" id="team-cancel">Cancelar</button>
+            </form>
+            <div class="cards" id="team-list"></div>
           </section>
         </div>
 
@@ -142,9 +198,14 @@
         <div class="page" id="projects">
           <div class="section-header">
             <h2>Contratos</h2>
-            <span>Projetos rendem capital e reputação ao serem concluídos</span>
+            <span>Individuais: cliques · Equipe: produção dos membros</span>
           </div>
-          <div class="cards" id="project-list"></div>
+          <div class="inline-form">
+            <button type="button" class="section-action" id="projects-sign-toggle">Assinar projetos</button>
+            <button type="button" class="section-action is-secondary" id="projects-progress-toggle">Em andamento (<span id="project-progress-count">0</span>)</button>
+          </div>
+          <div class="cards cards--three" id="project-list"></div>
+          <div class="cards cards--three" id="project-progress-list" hidden></div>
         </div>
 
         <div class="page" id="server">
@@ -153,14 +214,19 @@
             <span>Aumente a qualidade e a velocidade da equipe</span>
           </div>
           <div class="cards" id="server-list"></div>
+        </div>
 
-          <section class="prestige-card">
-            <div>
-              <small>Funda uma nova empresa</small>
-              <strong id="exit-preview">Abra uma nova startup com 0 créditos técnicos</strong>
-            </div>
-            <button id="prestige" type="button" disabled>Fundar startup</button>
-          </section>
+        <div class="page" id="investments">
+          <div class="section-header">
+            <h2>Investimentos</h2>
+            <span>Ofertas aparecem conforme a fase da empresa</span>
+          </div>
+          <div class="cards" id="investment-offer-list"></div>
+          <div class="section-header">
+            <h2>Contratos ativos</h2>
+            <span id="investment-count">0 de 3</span>
+          </div>
+          <div class="cards" id="investment-contract-list"></div>
         </div>
 
         <div class="page" id="achievements">
@@ -171,8 +237,66 @@
           <div class="cards" id="achievement-list"></div>
         </div>
 
+        <div class="page" id="admin-projects">
+          <div class="section-header">
+            <h2>Administrativo · Projetos</h2>
+            <span>Visual apenas: não altera o jogo nem é salvo</span>
+          </div>
+          <form class="admin-form" id="admin-project-form" autocomplete="off">
+            <input name="name" type="text" maxlength="40" placeholder="Nome do projeto" required>
+            <select name="scope" aria-label="Escopo">
+              <option value="individual">Individual</option>
+              <option value="team">Equipe</option>
+            </select>
+            <input name="cost" type="number" min="0" step="1" placeholder="Custo" required>
+            <input name="lines" type="number" min="1" step="1" placeholder="Linhas" required>
+            <input name="reward" type="number" min="0" step="1" placeholder="Recompensa" required>
+            <input name="reputation" type="number" min="0" step="1" placeholder="Reputação" required>
+            <button type="submit">Cadastrar projeto</button>
+          </form>
+          <div class="cards" id="admin-project-list"></div>
+        </div>
+
+        <div class="page" id="admin-roles">
+          <div class="section-header">
+            <h2>Administrativo · Tipos de funcionário</h2>
+            <span>Visual apenas: não altera o jogo nem é salvo</span>
+          </div>
+          <form class="admin-form" id="admin-role-form" autocomplete="off">
+            <input name="name" type="text" maxlength="30" placeholder="Nome do cargo" required>
+            <input name="icon" type="text" maxlength="4" placeholder="Sigla" required>
+            <input name="baseCost" type="number" min="0" step="1" placeholder="Custo fixo" required>
+            <input name="rate" type="number" min="0" step="0.1" placeholder="Linhas/s" required>
+            <input name="salary" type="number" min="0" step="1" placeholder="Salário mínimo" required>
+            <button type="submit">Cadastrar cargo</button>
+          </form>
+          <div class="cards" id="admin-role-list"></div>
+        </div>
+
+        <div class="page" id="admin-achievements">
+          <div class="section-header">
+            <h2>Administrativo · Conquistas</h2>
+            <span>Visual apenas: não altera o jogo nem é salvo</span>
+          </div>
+          <form class="admin-form" id="admin-achievement-form" autocomplete="off">
+            <input name="name" type="text" maxlength="40" placeholder="Nome da conquista" required>
+            <input name="description" type="text" maxlength="80" placeholder="Descrição" required>
+            <input name="reputation" type="number" min="0" step="1" placeholder="Reputação necessária" required>
+            <button type="submit">Cadastrar conquista</button>
+          </form>
+          <div class="cards" id="admin-achievement-list"></div>
+        </div>
+
         <p class="toast" id="toast" aria-live="polite"></p>
       </section>
     </main>
+    <script src="admin.js" defer></script>
+    <div class="game-over" id="game-over" hidden>
+      <div class="game-over__box" role="alertdialog" aria-labelledby="game-over-title">
+        <h2 id="game-over-title">Fim de jogo</h2>
+        <p>O capital ficou negativo por 120 dias seguidos. A empresa faliu.</p>
+        <button class="card__button" id="game-over-reset" type="button">Começar novo jogo</button>
+      </div>
+    </div>
   </body>
 </html>
