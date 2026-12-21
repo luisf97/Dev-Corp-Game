@@ -65,7 +65,7 @@ const PROMOTION_LEVEL = 10;
 function defaultState() {
   return {
     money: 50000,
-    reputation: 0,
+    reputation: 100,
     lines: 0,
     company: null,
     teams: [],
