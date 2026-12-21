@@ -413,6 +413,7 @@ function describeRole(role) {
 }
 
 const hiringCards = new Map();
+const serverCards = new Map();
 
 const FIRST_NAMES = ["Ana", "Bruno", "Carla", "Diego", "Elisa", "Felipe", "Gabriela", "Henrique", "Isabela", "João", "Karina", "Lucas", "Mariana", "Nicolas", "Olívia", "Pedro", "Rafaela", "Samuel", "Tatiane", "Victor"];
 const LAST_NAMES = ["Almeida", "Barbosa", "Cardoso", "Dias", "Esteves", "Freitas", "Gomes", "Holanda", "Lima", "Moraes", "Nunes", "Oliveira", "Pereira", "Ribeiro", "Santos", "Teixeira", "Vieira"];
@@ -1189,31 +1190,47 @@ function updateTeamCard(card, team) {
   card.querySelector("button").disabled = Boolean(project);
 }
 
-function renderServers() {
-  elements.serverList.replaceChildren();
-  INFRAESTRUTURA.forEach((server) => {
+function buildServerCard(server) {
+  const card = document.createElement("article");
+  card.className = "card";
+  card.innerHTML = `
+    <span class="card__icon">${server.icon}</span>
+    <span>
+      <strong></strong>
+      <small>${server.effect}</small>
+    </span>
+    <button class="card__button" type="button"></button>
+  `;
+  card.querySelector("button").addEventListener("click", () => {
     const level = getServerLevel(server.id);
     const cost = getUpgradeCost(server);
-    const card = document.createElement("article");
-    card.className = "card";
-    card.innerHTML = `
-      <span class="card__icon">${server.icon}</span>
-      <span>
-        <strong>${server.name} · Nv. ${level}</strong>
-        <small>${server.effect}</small>
-      </span>
-      <button class="card__button" type="button" ${state.money < cost ? "disabled" : ""}>${moneyText(cost)}</button>
-    `;
-    card.querySelector("button").addEventListener("click", () => {
-      if (state.money < cost) return;
-      state.money -= cost;
-      state.servers[server.id] = level + 1;
-      addLog(`${server.name} foi atualizado.`);
-      render();
-    });
-    elements.serverList.append(card);
+    if (state.money < cost) return;
+    state.money -= cost;
+    state.servers[server.id] = level + 1;
+    addLog(`${server.name} foi atualizado.`);
+    render();
   });
+  return card;
+}
 
+function updateServerCard(server, card) {
+  const level = getServerLevel(server.id);
+  const cost = getUpgradeCost(server);
+  card.querySelector("strong").textContent = `${server.name} · Nv. ${level}`;
+  const button = card.querySelector("button");
+  button.textContent = moneyText(cost);
+  button.disabled = state.money < cost;
+}
+
+function renderServers() {
+  INFRAESTRUTURA.forEach((server) => {
+    if (!serverCards.has(server.id)) {
+      const card = buildServerCard(server);
+      serverCards.set(server.id, card);
+      elements.serverList.append(card);
+    }
+    updateServerCard(server, serverCards.get(server.id));
+  });
 }
 
 function getAchievementValue(metric) {
@@ -1386,6 +1403,7 @@ function render() {
   elements.levelRequirements.textContent = getNextTierText();
   elements.buildValue.textContent = `+${formatNumber(getClickLines())} linhas`;
   renderHiring();
+  renderServers();
   renderEmployees();
   renderProjects();
   renderActiveProjects();
